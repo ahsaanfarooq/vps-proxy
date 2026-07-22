@@ -1,0 +1,13 @@
+{
+  "name": "vps-proxy",
+  "version": "1.0.0",
+  "description": "SOCKS5 + HTTP proxy server — route VPS traffic through your laptop or any upstream host",
+  "main": "proxy.js",
+  "scripts": {
+    "start": "node proxy.js"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "license": "MIT"
+}
