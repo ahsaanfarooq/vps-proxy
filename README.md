@@ -1,51 +1,46 @@
 # vps-proxy
 
-A zero-dependency Node.js SOCKS5 + HTTP proxy server. Run it on your VPS to route traffic through your laptop's internet connection (or any upstream host) — useful for bots, scrapers, and apps that need a residential IP without a paid proxy service.
+A SOCKS5 and HTTP proxy server in one Node.js file, with no dependencies. Traffic exits from the machine it runs on.
 
-## Use case
+## Warning: there is no login
 
-```
-VPS bot/app  →  vps-proxy (VPS)  →  SSH tunnel  →  laptop  →  real ISP IP
-```
+By default it listens on all network interfaces, so anyone reaching the ports can use your connection. Set `BIND_HOST=127.0.0.1` or block the ports in your firewall.
 
-You pair this with an SSH reverse tunnel from your laptop to the VPS:
-
-```bash
-# On your laptop — expose your local SOCKS5 port to the VPS
-ssh -R 20000:127.0.0.1:20000 user@your-vps
-```
-
-Then configure your VPS app to use `socks5://127.0.0.1:4930` (or the HTTP proxy at port 4931).
-
-## Setup
+## Run
 
 ```bash
 git clone https://github.com/ahsaanfarooq/vps-proxy
 cd vps-proxy
-# No npm install needed — zero dependencies
-pm2 start proxy.js --name vps-proxy
-pm2 save
+BIND_HOST=127.0.0.1 node proxy.js
 ```
 
-## Configuration
-
-| Variable | Default | Description |
+| Variable | Default | Meaning |
 |---|---|---|
-| `SOCKS5_PORT` | `4930` | SOCKS5 listen port |
-| `HTTP_PORT` | `4931` | HTTP CONNECT proxy listen port |
-| `BIND_HOST` | `0.0.0.0` | Interface to bind on |
+| `SOCKS5_PORT` | `4930` | SOCKS5 port |
+| `HTTP_PORT` | `4931` | HTTP proxy port |
+| `BIND_HOST` | `0.0.0.0` | Address to listen on |
 
-## Protocol support
+## Use your laptop's connection from a server
 
-- **SOCKS5**: IPv4, IPv6, domain names. CONNECT only (TCP tunneling). No auth.
-- **HTTP**: CONNECT (HTTPS tunnel) + plain HTTP forwarding.
+Run the proxy on the laptop, then open a reverse tunnel from the laptop:
 
-SOCKS5 is for apps that support it natively (Telegram Desktop, Chrome via `--proxy-server`, curl with `-x socks5://`). The HTTP proxy is for Android's Wi-Fi proxy setting, which only supports HTTP proxies.
+```bash
+ssh -N -R 4930:127.0.0.1:4930 user@your-server
+```
+
+Programs on the server can now use `socks5://127.0.0.1:4930`.
+
+## What it supports
+
+- SOCKS5 CONNECT with IPv4, IPv6 and domain names. No UDP.
+- HTTP CONNECT and plain HTTP requests
+
+It cannot forward to another proxy.
 
 ## License
 
-MIT
+MIT. See [LICENSE](LICENSE).
 
 ## Author
 
-**Ahsaan Farooq** — [ahsaanfarooq.tech](https://ahsaanfarooq.tech)
+Ahsaan Farooq, [ahsaanfarooq.tech](https://ahsaanfarooq.tech)
